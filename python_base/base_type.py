@@ -31,3 +31,7 @@ print(None)
 # type() 函数可以查看变量的数据类型
 a = "hello"
 print(type(a))
+
+# isinstance() 函数可以判断一个变量是否是某个类型 参数（变量，类型）
+print(isinstance(a, str))
+print(isinstance(a, int))
