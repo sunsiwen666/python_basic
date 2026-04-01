@@ -1,19 +1,24 @@
-# 邮箱格式校验 （包含@和.） 输入正确返回正确，输入错误重启输入
+s1 = {100, 50, 60, 64, 5, 6, 7, 8}
 
-# 方式一
-while True:
-    email = input("请输入邮箱：")
-    if not email.count("@") == 1 or email.count(".") == 0:
-        print("邮箱格式错误")
-    else:
-        print("邮箱格式正确")
-        break
+s2 = {100, 59, 60, 1, 2, 3, 4}
 
-# 方式二
-while True:
-    email = input("请输入邮箱：")
-    if "." not in email or not email.count("@") == 1:
-        print("邮箱格式错误")
-    else:
-        print("邮箱格式正确")
-        break
+# s1.add(90)
+# print(s1)
+
+# s1.pop()
+# print(s1)
+
+# s1.remove(100)
+# print(s1)
+
+s1.update({"A","B","C"})
+print(s1)
+
+e = s1.intersection(s2) # 交集
+print(e)
+
+union1 = s1.union(s2) # 并集
+print(union1)
+
+diff = s1.difference(s2) # 差集
+print(diff)
