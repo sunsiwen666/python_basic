@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator Demo</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 20px;
+    }
+
+    .calculator-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      padding: 20px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .calculator {
+      background: linear-gradient(145deg, #2d2d2d, #1a1a1a);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .display {
+      background: #1a1a1a;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      min-height: 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+
+    .expression {
+      color: #888;
+      font-size: 1rem;
+      min-height: 1.5rem;
+      word-break: break-all;
+    }
+
+    .result {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 18px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      min-height: 60px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-number {
+      background: #3d3d3d;
+      color: #fff;
+    }
+
+    .btn-number:hover {
+      background: #4d4d4d;
+    }
+
+    .btn-operator {
+      background: #ff9500;
+      color: #fff;
+    }
+
+    .btn-operator:hover {
+      background: #ffaa33;
+    }
+
+    .btn-equals {
+      background: #34c759;
+      color: #fff;
+    }
+
+    .btn-equals:hover {
+      background: #4cd964;
+    }
+
+    .btn-clear, .btn-clear-entry {
+      background: #ff3b30;
+      color: #fff;
+    }
+
+    .btn-clear:hover, .btn-clear-entry:hover {
+      background: #ff6259;
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+    }
+
+    .history {
+      background: #f5f5f5;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .history h3 {
+      margin: 0 0 15px 0;
+      color: #333;
+      font-size: 1.1rem;
+    }
+
+    .history-empty {
+      color: #999;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .history-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .history-entry {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .history-expression {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .history-result {
+      color: #333;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .api-error {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 8px;
+      padding: 10px 20px;
+      color: #856404;
+      font-size: 0.9rem;
+    }
+
+    .api-success {
+      background: #d4edda;
+      border: 1px solid #28a745;
+      border-radius: 8px;
+      padding: 10px 20px;
+      color: #155724;
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 480px) {
+      body {
+        padding: 20px 10px;
+      }
+
+      .calculator-container {
+        padding: 10px;
+      }
+
+      .calculator {
+        padding: 15px;
+        border-radius: 15px;
+      }
+
+      .btn {
+        padding: 15px;
+        font-size: 1.1rem;
+        min-height: 50px;
+      }
+
+      .display {
+        padding: 15px;
+        min-height: 70px;
+      }
+
+      .result {
+        font-size: 1.6rem;
+      }
+
+      .history {
+        max-height: 200px;
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .btn {
+        padding: 12px;
+        font-size: 1rem;
+        min-height: 45px;
+      }
+
+      .keypad {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="calculator-container">
+      <div class="calculator">
+        <!-- Display Area -->
+        <div class="display">
+          <div class="expression">{{ expression || '0' }}</div>
+          <div class="result" v-if="currentResult !== null">{{ currentResult }}</div>
+        </div>
+
+        <!-- Calculator Buttons -->
+        <div class="keypad">
+          <button @click="clearAll" class="btn btn-clear">C</button>
+          <button @click="clearEntry" class="btn btn-clear-entry">CE</button>
+          <button @click="toggleSign" class="btn btn-operator">±</button>
+          <button @click="setOperator('/')" class="btn btn-operator">÷</button>
+
+          <button @click="appendNumber('7')" class="btn btn-number">7</button>
+          <button @click="appendNumber('8')" class="btn btn-number">8</button>
+          <button @click="appendNumber('9')" class="btn btn-number">9</button>
+          <button @click="setOperator('*')" class="btn btn-operator">×</button>
+
+          <button @click="appendNumber('4')" class="btn btn-number">4</button>
+          <button @click="appendNumber('5')" class="btn btn-number">5</button>
+          <button @click="appendNumber('6')" class="btn btn-number">6</button>
+          <button @click="setOperator('-')" class="btn btn-operator">−</button>
+
+          <button @click="appendNumber('1')" class="btn btn-number">1</button>
+          <button @click="appendNumber('2')" class="btn btn-number">2</button>
+          <button @click="appendNumber('3')" class="btn btn-number">3</button>
+          <button @click="setOperator('+')" class="btn btn-operator">+</button>
+
+          <button @click="appendNumber('0')" class="btn btn-number btn-zero">0</button>
+          <button @click="appendDecimal" class="btn btn-number">.</button>
+          <button @click="calculate" class="btn btn-equals">=</button>
+        </div>
+      </div>
+
+      <!-- Calculation History -->
+      <div class="history">
+        <h3>Calculation History</h3>
+        <div v-if="history.length === 0" class="history-empty">
+          No calculations yet
+        </div>
+        <ul v-else class="history-list">
+          <li v-for="(entry, index) in history" :key="index" class="history-entry">
+            <span class="history-expression">{{ entry.expression }}</span>
+            <span class="history-result">= {{ entry.result }}</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- API Status -->
+      <div v-if="apiError" class="api-error">
+        ⚠️ {{ apiError }}
+      </div>
+      <div v-if="apiSuccess" class="api-success">
+        ✓ {{ apiSuccess }}
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const { createApp, ref, computed } = Vue;
+
+    // API Configuration
+    const API_BASE_URL = 'http://localhost:8000';
+
+    // API Service Functions
+    async function sendCalculationToBackend(entry) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/calculations`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            expression: entry.expression,
+            result: entry.result,
+            timestamp: entry.timestamp,
+          }),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        clearTimeout(timeoutId);
+
+        if (error.name === 'AbortError') {
+          throw new Error('Request timeout - server did not respond in time');
+        }
+
+        if (error.message === 'Failed to fetch') {
+          throw new Error('Network error - unable to connect to server');
+        }
+
+        throw error;
+      }
+    }
+
+    // Vue Application
+    createApp({
+      setup() {
+        // State
+        const currentValue = ref('0');
+        const previousValue = ref(null);
+        const operator = ref(null);
+        const waitingForOperand = ref(false);
+        const history = ref([]);
+        const apiError = ref(null);
+        const apiSuccess = ref(null);
+
+        // Computed Properties
+        const expression = computed(() => {
+          if (previousValue.value && operator.value) {
+            const op = operator.value;
+            const displayOp = op === '*' ? '×' : op === '/' ? '÷' : op === '-' ? '−' : op;
+            return `${previousValue.value} ${displayOp} ${currentValue.value}`;
+          }
+          return currentValue.value;
+        });
+
+        const currentResult = computed(() => {
+          if (previousValue.value && operator.value && !waitingForOperand.value) {
+            return calculateResult(
+              parseFloat(previousValue.value),
+              parseFloat(currentValue.value),
+              operator.value
+            );
+          }
+          return null;
+        });
+
+        // Calculator Functions
+        function calculateResult(prev, current, op) {
+          switch (op) {
+            case '+': return prev + current;
+            case '-': return prev - current;
+            case '*': return prev * current;
+            case '/': return current !== 0 ? prev / current : NaN;
+            default: return current;
+          }
+        }
+
+        function appendNumber(num) {
+          if (waitingForOperand.value) {
+            currentValue.value = num;
+            waitingForOperand.value = false;
+          } else {
+            currentValue.value = currentValue.value === '0' ? num : currentValue.value + num;
+          }
+          clearMessages();
+        }
+
+        function appendDecimal() {
+          if (waitingForOperand.value) {
+            currentValue.value = '0.';
+            waitingForOperand.value = false;
+          } else if (!currentValue.value.includes('.')) {
+            currentValue.value += '.';
+          }
+          clearMessages();
+        }
+
+        function setOperator(op) {
+          const current = parseFloat(currentValue.value);
+
+          if (previousValue.value === null) {
+            previousValue.value = currentValue.value;
+          } else if (operator.value && !waitingForOperand.value) {
+            const result = calculateResult(
+              parseFloat(previousValue.value),
+              current,
+              operator.value
+            );
+            currentValue.value = String(result);
+            previousValue.value = String(result);
+          }
+
+          operator.value = op;
+          waitingForOperand.value = true;
+          clearMessages();
+        }
+
+        async function calculate() {
+          if (!operator.value || previousValue.value === null) {
+            return;
+          }
+
+          const prev = parseFloat(previousValue.value);
+          const current = parseFloat(currentValue.value);
+          const result = calculateResult(prev, current, operator.value);
+
+          if (isNaN(result) || !isFinite(result)) {
+            apiError.value = 'Invalid calculation (division by zero)';
+            return;
+          }
+
+          const expressionStr = `${previousValue.value} ${getOperatorSymbol(operator.value)} ${currentValue.value}`;
+          const roundedResult = Math.round(result * 1000000000) / 1000000000;
+
+          // Add to history
+          const historyEntry = {
+            expression: expressionStr,
+            result: roundedResult,
+            timestamp: new Date().toISOString()
+          };
+
+          history.value.unshift(historyEntry);
+
+          // Send to backend
+          try {
+            apiError.value = null;
+            await sendCalculationToBackend(historyEntry);
+            apiSuccess.value = 'Calculation synced to server';
+            setTimeout(() => { apiSuccess.value = null; }, 2000);
+          } catch (error) {
+            console.error('Failed to send calculation to backend:', error);
+            apiError.value = error.message || 'Failed to sync with server';
+          }
+
+          // Reset state
+          currentValue.value = String(roundedResult);
+          previousValue.value = null;
+          operator.value = null;
+          waitingForOperand.value = true;
+        }
+
+        function getOperatorSymbol(op) {
+          const symbols = {
+            '+': '+',
+            '-': '−',
+            '*': '×',
+            '/': '÷'
+          };
+          return symbols[op] || op;
+        }
+
+        function clearAll() {
+          currentValue.value = '0';
+          previousValue.value = null;
+          operator.value = null;
+          waitingForOperand.value = false;
+          clearMessages();
+        }
+
+        function clearEntry() {
+          currentValue.value = '0';
+          clearMessages();
+        }
+
+        function toggleSign() {
+          const current = parseFloat(currentValue.value);
+          currentValue.value = String(current * -1);
+          clearMessages();
+        }
+
+        function clearMessages() {
+          apiError.value = null;
+          apiSuccess.value = null;
+        }
+
+        return {
+          currentValue,
+          previousValue,
+          operator,
+          waitingForOperand,
+          history,
+          apiError,
+          apiSuccess,
+          expression,
+          currentResult,
+          appendNumber,
+          appendDecimal,
+          setOperator,
+          calculate,
+          clearAll,
+          clearEntry,
+          toggleSign
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
